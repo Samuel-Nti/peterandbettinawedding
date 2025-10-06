@@ -16,6 +16,7 @@ export default function Navigation() {
 
   const navItems = [
     { label: 'Our Story', href: '#about' },
+    { label: 'Wedding Party', href: '#party' },
     { label: 'Program', href: '#program' },
     { label: 'Gallery', href: '#gallery' },
     { label: 'Location', href: '#location' },

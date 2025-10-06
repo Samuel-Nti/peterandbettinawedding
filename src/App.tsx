@@ -1,6 +1,7 @@
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
 import About from './components/About';
+import WeddingParty from './components/WeddingParty';
 import Program from './components/Program';
 import Gallery from './components/Gallery';
 import Location from './components/Location';
@@ -13,6 +14,7 @@ function App() {
       <Navigation />
       <Hero />
       <About />
+      <WeddingParty />
       <Program />
       <Gallery />
       <Location />
