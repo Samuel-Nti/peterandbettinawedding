@@ -188,16 +188,25 @@ export default function Gallery() {
                   </div>
 
                   <div>
-                    <label className="block text-gray-700 mb-2">Photo URL *</label>
-                    <input
-                      type="url"
-                      value={imageUrl}
-                      onChange={(e) => handleImageUrlChange(e.target.value)}
-                      required
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-400 focus:border-transparent"
-                      placeholder="https://example.com/photo.jpg"
-                    />
-                  </div>
+  <label className="block text-gray-700 mb-2">Upload Photo *</label>
+  <input
+    type="file"
+    accept="image/*"
+    onChange={(e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImagePreview(reader.result as string);
+          setImageUrl(reader.result as string); // Keep consistent with state usage
+        };
+        reader.readAsDataURL(file);
+      }
+    }}
+    required
+    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-400 focus:border-transparent"
+  />
+</div>
 
                   {imagePreview && (
                     <div className="relative aspect-square rounded-lg overflow-hidden">
