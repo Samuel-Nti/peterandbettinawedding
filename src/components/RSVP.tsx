@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Check } from 'lucide-react';
-import { supabase } from '../lib/supabase';
 
 export default function RSVP() {
   const [formData, setFormData] = useState({
@@ -18,15 +17,12 @@ export default function RSVP() {
     setSubmitting(true);
 
     try {
-      const { error } = await supabase.from('rsvps').insert({
-        name: formData.name,
-        email: formData.email,
-        number_of_guests: formData.numberOfGuests,
-        message: formData.message,
-      });
+      // Simulate sending data to a server (for demo purposes)
+      await new Promise((resolve) => setTimeout(resolve, 1500));
 
-      if (error) throw error;
+      console.log('RSVP Submitted:', formData);
 
+      // Reset form and show success message
       setSubmitted(true);
       setFormData({ name: '', email: '', numberOfGuests: 1, message: '' });
     } catch (error) {

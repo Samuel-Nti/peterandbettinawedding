@@ -1,13 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Camera, Upload, X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import image1 from  '../assets/image1.jpg';
-import image2 from  '../assets/image2.jpg';
-import image3 from  '../assets/image3.jpg';
-import image4 from  '../assets/image4.jpg';
-import image5 from  '../assets/image5.jpg';
-import image6 from  '../assets/image6.jpg';
+
+import image1 from '../assets/image1.jpg';
+import image2 from '../assets/image2.jpg';
+import image3 from '../assets/image3.jpg';
+import image4 from '../assets/image4.jpg';
+import image5 from '../assets/image5.jpg';
+import image6 from '../assets/image6.jpg';
 
 interface Photo {
   id: string;
@@ -17,15 +17,7 @@ interface Photo {
   created_at: string;
 }
 
-const COUPLE_PHOTOS = [
-  image1,
-  image2,
-  image3,
-  image4,
-  image5,
-  image6,
-  
-];
+const COUPLE_PHOTOS = [image1, image2, image3, image4, image5, image6];
 
 export default function Gallery() {
   const [guestPhotos, setGuestPhotos] = useState<Photo[]>([]);
@@ -37,66 +29,45 @@ export default function Gallery() {
   const [uploading, setUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
 
-  useEffect(() => {
-    fetchGuestPhotos();
-  }, []);
-
-  const fetchGuestPhotos = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('photo_uploads')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setGuestPhotos(data || []);
-    } catch (error) {
-      console.error('Error fetching photos:', error);
-    }
-  };
-
   const handleImageUrlChange = (url: string) => {
     setImageUrl(url);
     setImagePreview(url);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!guestName || !imageUrl) return;
 
     setUploading(true);
-    try {
-      const { error } = await supabase.from('photo_uploads').insert({
-        guest_name: guestName,
-        image_url: imageUrl,
-        caption: caption,
-      });
 
-      if (error) throw error;
+    const newPhoto: Photo = {
+      id: Date.now().toString(),
+      image_url: imageUrl,
+      guest_name: guestName,
+      caption: caption,
+      created_at: new Date().toISOString(),
+    };
 
+    setTimeout(() => {
+      setGuestPhotos((prev) => [newPhoto, ...prev]);
       setUploadSuccess(true);
       setGuestName('');
       setCaption('');
       setImageUrl('');
       setImagePreview('');
-
-      await fetchGuestPhotos();
+      setUploading(false);
 
       setTimeout(() => {
         setUploadSuccess(false);
         setShowUploadForm(false);
-      }, 2000);
-    } catch (error) {
-      console.error('Error uploading photo:', error);
-      alert('Failed to upload photo. Please try again.');
-    } finally {
-      setUploading(false);
-    }
+      }, 1500);
+    }, 1000);
   };
 
   return (
     <section id="gallery" className="py-20 px-4 bg-gradient-to-b from-rose-50 to-white">
       <div className="max-w-7xl mx-auto">
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -116,6 +87,7 @@ export default function Gallery() {
           </button>
         </motion.div>
 
+        {/* Couple Photos */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {COUPLE_PHOTOS.map((photo, index) => (
             <motion.div
@@ -136,11 +108,10 @@ export default function Gallery() {
           ))}
         </div>
 
+        {/* Guest Photos */}
         {guestPhotos.length > 0 && (
           <div>
-            <h3 className="font-serif text-3xl text-gray-800 mb-8 text-center">
-              Guest Photos
-            </h3>
+            <h3 className="font-serif text-3xl text-gray-800 mb-8 text-center">Guest Photos</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {guestPhotos.map((photo, index) => (
                 <motion.div
@@ -159,9 +130,7 @@ export default function Gallery() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                     <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
                       <p className="font-medium">{photo.guest_name}</p>
-                      {photo.caption && (
-                        <p className="text-sm text-gray-200">{photo.caption}</p>
-                      )}
+                      {photo.caption && <p className="text-sm text-gray-200">{photo.caption}</p>}
                     </div>
                   </div>
                 </motion.div>
@@ -170,6 +139,7 @@ export default function Gallery() {
           </div>
         )}
 
+        {/* Upload Form */}
         {showUploadForm && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <motion.div
@@ -184,9 +154,7 @@ export default function Gallery() {
                 <X className="w-6 h-6" />
               </button>
 
-              <h3 className="font-serif text-3xl text-gray-800 mb-6">
-                Share Your Photo
-              </h3>
+              <h3 className="font-serif text-3xl text-gray-800 mb-6">Share Your Photo</h3>
 
               {uploadSuccess ? (
                 <div className="text-center py-8">
@@ -203,9 +171,7 @@ export default function Gallery() {
                       <path d="M5 13l4 4L19 7"></path>
                     </svg>
                   </div>
-                  <p className="text-lg font-medium text-gray-800">
-                    Photo uploaded successfully!
-                  </p>
+                  <p className="text-lg font-medium text-gray-800">Photo uploaded successfully!</p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -235,11 +201,7 @@ export default function Gallery() {
 
                   {imagePreview && (
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                      <img
-                        src={imagePreview}
-                        alt="Preview"
-                        className="w-full h-full object-cover"
-                      />
+                      <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
                     </div>
                   )}
 
